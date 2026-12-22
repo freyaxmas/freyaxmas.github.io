@@ -47,13 +47,17 @@ a.freya:hover {
   background-repeat: no-repeat;
   border: 1px solid #666666;
   position: absolute;
+  isolation: isolate; /* keeps the message behind the closed cover */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .cardFront {
   display: block;
   height: 500px;
   width: 700px;
-  background-color: #EEEEEE;
+  background-color: #fff;
   border: 2px solid rgba(97, 97, 97, 0.4);
   position: absolute;
   top: 0;
@@ -69,70 +73,232 @@ a.freya:hover {
   display: block;
   height: 500px;
   width: 700px;
+  object-fit: cover;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-h1 {
-  font-family: 'Bad Script';
-  font-size: 60px;
-  color: #fce9de;
-  position: absolute;
-  top: 0px;
-  left: 60px;
-  text-shadow: -2px 2px rgb(4, 4, 97);
+/* Logo and headline sit on top of the cover photo and scale with the card */
+.cardFrontBottom {
+  position: relative;
+  /* Hide the photo once the cover flips past edge-on, leaving its white back */
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transform: translateZ(1px);
+  --cover-unit: calc(var(--card-width, 700px) / 100);
 }
 
-h2 {
-  font-family: 'Bad Script';
-  font-size: 40px;
-  color: #fce9de;
+.cardFrontBottom::after {
+  content: "";
   position: absolute;
-  top: 350px;
-  left: 120px;
-  text-shadow: -2px 2px rgb(4, 4, 97);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(24, 10, 4, 0.88) 0%, rgba(24, 10, 4, 0.7) 16%, rgba(24, 10, 4, 0) 34%),
+    radial-gradient(ellipse 55% 45% at 0% 0%, rgba(6, 18, 14, 0.75), rgba(6, 18, 14, 0));
+}
+
+.coverLogo {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--cover-unit) * 4);
+  left: calc(var(--cover-unit) * 4);
+  width: calc(var(--cover-unit) * 27);
+  height: auto;
+}
+
+.coverText {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--cover-unit) * 4);
+  bottom: calc(var(--cover-unit) * 3);
+  margin: 0;
+  padding: 0;
+  font: 400 calc(var(--cover-unit) * 5.4)/1.2 'Berkshire Swash', Georgia, serif;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
 p {
-  font-family: 'Bad Script';
-  font-size: 24px;
-  padding: 0px 10px 0px 10px;
-  margin: 15px 20px 10px 20px;
+  font-family: 'Courgette', Georgia, serif;
+  font-size: 19.5px;
+  line-height: 1.4;
+  margin: 0 42px 14px;
+  text-wrap: pretty;
   color: #002060;
 }
 
 .greeting {
+  font-family: 'Berkshire Swash', Georgia, serif;
+  font-size: 25px;
   line-height: 1.25;
-  font-style: italic;
-  font-weight: bold;
+  margin: 10px 42px 0;
+  text-wrap: balance;
 }
 
-.cardBack p:first-child {
-  margin-top: 80px;
+/* Watermark: pine sprigs in two opposite corners, behind the message */
+.cardBack::before,
+.cardBack::after {
+  content: "";
+  position: absolute;
+  width: 350px;
+  aspect-ratio: 420 / 320;
+  background: url("../img/watermark_pine.svg") center / contain no-repeat;
+  opacity: 0.17;
 }
 
-.cardBack p:nth-child(4) {
-  text-align: center;
-  margin-top: 40px;
+.cardBack::before {
+  top: 0;
+  left: 0;
+  transform: rotate(180deg);
 }
 
-.info {
-  font-size: 16px;
-  font-family: 'Garamond';
+.cardBack::after {
+  right: 0;
+  bottom: 0;
 }
 
-.cardWrapper:hover .cardFront {
+.cardBack p {
+  position: relative;
+  z-index: 1;
+}
+
+.cardWrapper.open .cardFront {
   transform: rotateX(90deg);
-  transform-origin: top;
-
 }
 
-@media only screen and (max-width: 480px) {
-  .cardBack p:first-child {
-    margin-top: 60px;
+/* Mouse users open the card by hovering; touch users tap it (see index.html) */
+@media (hover: hover) {
+  .cardWrapper:hover .cardFront {
+    transform: rotateX(90deg);
+  }
+}
+
+.cardToggle {
+  display: block;
+  margin: 28px auto 0;
+  padding: 12px 24px;
+  min-height: 44px;
+  font: 18px 'Courgette', Georgia, serif;
+  color: #002060;
+  background: rgba(255, 255, 255, 0.92);
+  border: 0;
+  border-radius: 22px;
+  position: relative;
+  cursor: pointer;
+}
+
+.cardToggle:focus-visible {
+  outline: 3px solid #002060;
+  outline-offset: 3px;
+}
+
+/* Large screens with a mouse: the button only appears for keyboard users */
+@media (hover: hover) and (min-width: 941px) {
+  .cardToggle:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Phones and small tablets, upright or sideways */
+@media (max-width: 940px) {
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    --card-width: min(100vw - 32px, 600px, max(300px, (100vh - 150px) * 1.4));
+    --cover-height: calc(var(--card-width) / 1.4);
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: 64px 0 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .cardWrapper {
+    width: var(--card-width);
+    height: auto;
+    margin: 0;
+    flex: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cardBack {
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: var(--cover-height);
+    max-height: var(--cover-height);
+    padding: 28px 22px;
+    justify-content: flex-start;
+    overflow: hidden;
+    transition: max-height 0.8s ease-in-out;
+  }
+
+  .cardWrapper.open .cardBack {
+    max-height: var(--inside-height, 1200px);
+  }
+
+  .cardFront {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--cover-height);
+  }
+
+  .cardFront div,
+  .tree {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cardBack p {
+    margin: 0 0 14px;
+    padding: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+  }
+
+  .cardWrapper.open .cardBack p {
+    opacity: 1;
+  }
+
+  .cardBack .info {
+    font-size: 19px;
+  }
+
+  .cardBack .greeting {
+    margin: 8px 0 0;
+    font-size: 25px;
+  }
+
+  .cardBack::before,
+  .cardBack::after {
+    width: min(80%, 350px);
+  }
+}
+
+@media (max-width: 940px) and (hover: hover) {
+  .cardWrapper:hover .cardBack {
+    max-height: var(--inside-height, 1200px);
+  }
+
+  .cardWrapper:hover .cardBack p {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardFront,
+  .cardBack,
+  .cardBack p {
+    transition: none;
   }
 }
