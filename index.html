@@ -3,15 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=1000">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Happy Holidays!</title>
 
     <!-- Bootstrap -->
     <link rel="stylesheet" type="text/css" href="css/xmas-card-2018.css" />
-    <link href='//fonts.googleapis.com/css?family=Great Vibes' rel='stylesheet'>
-    <link href='//fonts.googleapis.com/css?family=Rock Salt' rel='stylesheet'>
-    <link href="//fonts.googleapis.com/css?family=Cookie" rel="stylesheet">
-    <link href="//fonts.googleapis.com/css?family=Bad+Script" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Berkshire+Swash|Courgette&display=swap" rel="stylesheet">
     <!-- HTML 5 shim and Respond.js for IE8 support of HTML5  elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!-- [if lt IE 9]>
@@ -24,22 +21,51 @@
     <video playsinline autoplay muted loop poster="img/background_2023_frame1.jpg" id="bgvid">
       <source src="img/background_2023.mov">
     </video>
-    <div class="cardWrapper">
+    <div class="cardWrapper" id="card">
       <div class="cardBack">
-		<p class="info">Here’s a holiday insight for you: In business, relationships often outweigh algorithms (though let’s keep that between us 😉). As Freya marks 15 years of innovation and collaboration, we’re deeply grateful for the connections that made 2024 a standout year. </p>
+		<p class="info">Here’s a holiday forecast we’re confident in: the best results still come from good people working together (no model required 😉). As Freya marks 17 years of innovation and collaboration, we’re deeply grateful for the connections that made 2026 a standout year.</p>
     <p class="info">May your season be bright, your data tidy, and your new year filled with clarity and growth.</p>
-    <p class="info">In lieu of traditional holiday mail, we’re proud to continue our tradition of giving back. This year, we’re donating the savings to <a href="https://bit.ly/49yFPlf" target="_blank" rel="noopener noreferrer">Beloved Ashville</a>, an organization supporting those affected by Hurricane Helene. While the storm’s impact has been profound, we’re honored to contribute to their recovery efforts and support those rebuilding. </p>
-    <p class="info"></p>
-    <p class="info"></p>
-    <p class="info"></p>
-    <p class="info"></p> 
     <p class="greeting">From everyone at Freya, we wish you the best holiday season and a new year of happiness, prosperity and success. </p>
       </div>
       <div class="cardFront">
         <div class="cardFrontBottom">
-          <div><img class="tree" src="img/cover_2024.jpg"</div>
+          <img class="tree" src="img/cover_2026.webp" alt="Iced gingerbread cookies decorated with a smiling robot, pie charts and bar charts">
+          <img class="coverLogo" src="img/freya_logo_white.svg" alt="Freya Systems, LLC">
+          <p class="coverText">Our Data Shows:<br>’Tis the Season for Cookies</p>
         </div>
       </div>
     </div>
+    <button type="button" class="cardToggle" id="cardToggle" aria-expanded="false" aria-controls="card">Open the card</button>
+
+    <script>
+      (function () {
+        var card = document.getElementById('card');
+        var inside = card.querySelector('.cardBack');
+        var toggle = document.getElementById('cardToggle');
+
+        // Phone layout: the inside page grows to fit the message when opened.
+        function measure() {
+          card.style.setProperty('--inside-height', inside.scrollHeight + 2 + 'px');
+        }
+
+        function flip() {
+          measure();
+          var open = card.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.textContent = open ? 'Close the card' : 'Open the card';
+        }
+
+        toggle.addEventListener('click', flip);
+        card.addEventListener('click', function (e) {
+          // A mouse already opens the card by hovering; links should just work.
+          if (e.pointerType === 'mouse' || e.target.closest('a')) return;
+          flip();
+        });
+
+        window.addEventListener('resize', measure);
+        if (document.fonts) document.fonts.ready.then(measure);
+        measure();
+      })();
+    </script>
   </body>
 </html>
